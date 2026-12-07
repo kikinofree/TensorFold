@@ -162,3 +162,24 @@ test "CUDA TFQ5: 2-projection Ergo MoE (has_gate=false) and 3-projection SwiGLU 
         }
     }
 }
+
+test "CUDA TFQ5: compaction that runs out of memory at any allocation frees every buffer it already owns" {
+    const gpa = std.testing.allocator;
+    for ([_]bool{ false, true }) |has_gate| {
+        const raw = try buildTestMoeShard(gpa, 4, 128, 128, has_gate, 0x6037);
+        defer gpa.free(raw);
+        const parsed = try tfq5.validateTfp5Shard(raw);
+        var fail_at: usize = 0;
+        while (true) : (fail_at += 1) {
+            // every resize refused, so each owned slice is a fresh allocation that can fail after the one before it
+            var failing = std.testing.FailingAllocator.init(gpa, .{ .fail_index = fail_at, .resize_fail_index = 0 });
+            var sl = compactMoeSlice(failing.allocator(), parsed, 4, 128, 128, 1, 2) catch |err| {
+                try std.testing.expectEqual(error.OutOfMemory, err);
+                continue;
+            };
+            sl.deinit(failing.allocator());
+            break;
+        }
+        try std.testing.expect(fail_at > 3); // the metas, the three lists and their owned copies were each refused once
+    }
+}

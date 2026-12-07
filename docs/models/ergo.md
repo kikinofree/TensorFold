@@ -50,5 +50,5 @@ Full-model logits and token equality, prompt partitioning, concurrency and DSpar
 require the missing forward integration and device evidence. DSpark configuration describes metadata;
 it does not enable a drafter.
 
-The supplied [Amazon Ergo Open-Weights License](../licenses/amazon-ergo.md) accompanies the
-architecture metadata. No checkpoint tensors or release fixture values are included.
+The model's own license travels with its checkpoint, not with this code. No checkpoint tensors or
+release fixture values are included.

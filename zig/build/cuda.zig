@@ -307,10 +307,7 @@ pub fn hostTests(b: *std.Build, draft_ids: *std.Build.Module, build_options: *st
     b.step("test-cuda-tfq6-host", "CUDA TFQ6 format and MoE host checks").dependOn(
         &b.addRunArtifact(b.addTest(.{ .root_module = cuda, .filters = &.{"CUDA TFQ v6:"} })).step,
     );
-    const ergo_host = b.step("test-cuda-ergo-host", "Amazon-FMR/Ergo CUDA kernels, residual/router math, 2-proj TFQ5 MoE, and family config without devices");
-    ergo_host.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = cuda, .filters = &.{ "CUDA Ergo:", "CUDA TFQ5:" } })).step);
-    ergo_host.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = b.createModule(.{ .root_source_file = b.path("zig/src/families/ergo/ergo.zig"), .target = host }) })).step);
-    step.dependOn(ergo_host);
+    @import("ergo_contract.zig").hostTests(b, cuda, host, step);
     const many = b.addRunArtifact(b.addTest(.{ .root_module = cuda, .filters = &.{"qmmf many:"} }));
     b.step("test-qmmf-many-host", "Grouped NVFP4 tile ownership and compatibility without a GPU").dependOn(&many.step);
     @import("qwen_prompt_stages2.zig").host(b, cuda);

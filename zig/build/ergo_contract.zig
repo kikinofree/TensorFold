@@ -14,3 +14,11 @@ pub fn targets(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.bu
     b.step("compile-cuda-ergo-contract", "Compile focused Ergo CUDA contracts without executing a GPU").dependOn(&exe.step);
     b.step("install-cuda-ergo-contract", "Install the focused Ergo contract runner").dependOn(&b.addInstallArtifact(exe, .{}).step);
 }
+
+/// Ergo's CUDA operator and two-projection TFQ5 host checks, and its family config, without devices.
+pub fn hostTests(b: *std.Build, cuda: *std.Build.Module, host: std.Build.ResolvedTarget, all: *std.Build.Step) void {
+    const step = b.step("test-cuda-ergo-host", "Amazon-FMR/Ergo CUDA kernels, residual/router math, 2-proj TFQ5 MoE, and family config without devices");
+    step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = cuda, .filters = &.{ "CUDA Ergo:", "CUDA TFQ5:" } })).step);
+    step.dependOn(&b.addRunArtifact(b.addTest(.{ .root_module = b.createModule(.{ .root_source_file = b.path("zig/src/families/ergo/ergo.zig"), .target = host }) })).step);
+    all.dependOn(step);
+}
